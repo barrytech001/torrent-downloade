@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Torrent Downloader for Windows</title>
+<meta name="description" content="A simple, free torrent downloader for Windows.">
+<style>
+  :root { --bg:#0e1116; --card:#171c24; --text:#e8ecf2; --muted:#98a2b3; --accent:#3ddc97; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.6 system-ui, sans-serif; background:var(--bg); color:var(--text); }
+  main { max-width:760px; margin:0 auto; padding:72px 20px; }
+  h1 { font-size:clamp(2rem, 7vw, 3.2rem); line-height:1.1; margin:0 0 12px; }
+  p { color:var(--muted); }
+  .btn { display:inline-block; margin-top:16px; padding:16px 28px; border-radius:10px; background:var(--accent); color:#06281a; font-weight:700; text-decoration:none; }
+  .btn:focus-visible { outline:3px solid var(--text); outline-offset:3px; }
+  .grid { display:grid; gap:12px; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); margin:48px 0; }
+  .card { background:var(--card); border-radius:12px; padding:18px; }
+  .card h2 { font-size:1rem; margin:0; }
+  .card p { margin:6px 0 0; font-size:.95rem; }
+  footer { font-size:.85rem; color:var(--muted); border-top:1px solid #ffffff1a; padding-top:20px; margin-top:48px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Torrent Downloader for Windows</h1>
+  <p>Paste a magnet link or open a .torrent file, and watch it download.</p>
+  <a class="btn" href="https://github.com/barrytech001/torrent-downloade/releases/latest/download/TorrentDownloader.exe">Download for Windows</a>
+  <p>64-bit Windows · about 110 MB · free · no installation</p>
+  <div class="grid">
+    <div class="card"><h2>Simple</h2><p>One window: add, watch progress, remove.</p></div>
+    <div class="card"><h2>Clear progress</h2><p>Speed, peers and time left for each download.</p></div>
+    <div class="card"><h2>Easy to find</h2><p>Files save to Downloads\Torrents.</p></div>
+  </div>
+  <h2>First run</h2>
+  <ol>
+    <li>Open <strong>TorrentDownloader.exe</strong>.</li>
+    <li>The app isn't code-signed, so Windows may warn you. If you trust this download, choose <em>More info</em>, then <em>Run anyway</em>.</li>
+    <li>If the firewall asks, allow private networks.</li>
+  </ol>
+  <footer>Only download content you have the right to. Other peers can see your IP address.<br>Barry Tech Solutions</footer>
+</main>
+</body>
+</html>

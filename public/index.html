@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Torrent Downloader</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 15px system-ui, sans-serif; max-width: 720px; margin: 32px auto; padding: 0 16px; }
+  form { display: flex; gap: 8px; margin-bottom: 8px; }
+  input[type=text] { flex: 1; min-width: 0; padding: 9px; }
+  button { padding: 8px 14px; cursor: pointer; }
+  .t { border: 1px solid #8886; border-radius: 8px; padding: 12px; margin-top: 12px; }
+  .t header { display: flex; justify-content: space-between; gap: 8px; word-break: break-all; }
+  progress { width: 100%; }
+  small { opacity: .7; }
+  #error { color: #d33; }
+</style>
+</head>
+<body>
+<h1>Torrent Downloader</h1>
+<form id="form">
+  <input type="text" id="magnet" placeholder="magnet:?xt=urn:btih:…">
+  <button>Add</button>
+</form>
+<label>Or a .torrent file: <input type="file" id="file" accept=".torrent"></label>
+<p id="error"></p>
+<small id="folder"></small>
+<div id="list"></div>
+<script>
+const $ = id => document.getElementById(id)
+const size = n => { const u = ['B','KB','MB','GB','TB']; let i = 0; while (n >= 1024 && i < 4) { n /= 1024; i++ } return n.toFixed(i ? 1 : 0) + ' ' + u[i] }
+const time = ms => { if (!Number.isFinite(ms)) return '—'; const s = Math.round(ms / 1000); return s < 60 ? s + 's' : s < 3600 ? Math.round(s / 60) + 'm' : (s / 3600).toFixed(1) + 'h' }
+
+async function api (url, options) {
+  const res = await fetch(url, options)
+  const data = await res.json().catch(() => ({}))
+  if (!res.ok) throw new Error(data.error || 'Request failed')
+  return data
+}
+async function send (url, options) {
+  $('error').textContent = ''
+  try { await api(url, options); refresh() } catch (e) { $('error').textContent = e.message }
+}
+
+$('form').onsubmit = e => {
+  e.preventDefault()
+  send('/api/magnet', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ magnet: $('magnet').value }) })
+  $('magnet').value = ''
+}
+$('file').onchange = () => {
+  const f = $('file').files[0]
+  if (f) send('/api/file', { method: 'POST', headers: { 'Content-Type': 'application/x-bittorrent' }, body: f })
+  $('file').value = ''
+}
+
+const rows = new Map()
+async function refresh () {
+  let data
+  try { data = await api('/api/torrents') } catch { $('error').textContent = 'Cannot reach the server. Is it still running?'; return }
+  $('folder').textContent = 'Saving to ' + data.folder
+  const seen = new Set()
+  for (const t of data.torrents) {
+    seen.add(t.id)
+    let row = rows.get(t.id)
+    if (!row) {
+      row = document.createElement('div')
+      row.className = 't'
+      row.innerHTML = '<header><strong></strong><button>Remove</button></header><progress max="1"></progress><small></small>'
+      row.querySelector('button').onclick = () => send('/api/torrents/' + t.id, { method: 'DELETE' })
+      $('list').append(row)
+      rows.set(t.id, row)
+    }
+    // textContent: torrent names are untrusted
+    row.querySelector('strong').textContent = t.name
+    row.querySelector('progress').value = t.progress
+    row.querySelector('small').textContent = t.done
+      ? `Done · ${size(t.size)}`
+      : `${(t.progress * 100).toFixed(1)}% · ${size(t.downloaded)} of ${size(t.size)} · ↓ ${size(t.down)}/s · ↑ ${size(t.up)}/s · ${t.peers} peers · ${time(t.eta)} left`
+  }
+  for (const [id, row] of rows) if (!seen.has(id)) { row.remove(); rows.delete(id) }
+}
+refresh()
+setInterval(refresh, 1000)
+</script>
+</body>
+</html>

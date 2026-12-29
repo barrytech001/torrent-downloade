@@ -1,0 +1,44 @@
+{
+  "name": "torrent-downloader",
+  "version": "1.0.0",
+  "description": "Simple torrent downloader",
+  "main": "main.js",
+  "scripts": {
+    "start": "node server.js",
+    "app": "electron .",
+    "dist": "electron-builder --win portable --x64"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "webtorrent": "^3.0.21"
+  },
+  "productName": "Torrent Downloader",
+  "build": {
+    "appId": "com.local.torrentdownloader",
+    "productName": "Torrent Downloader",
+    "files": [
+      "main.js",
+      "server.js",
+      "public/**",
+      "package.json"
+    ],
+    "win": {
+      "signAndEditExecutable": false
+    },
+    "npmRebuild": false,
+    "portable": {
+      "artifactName": "TorrentDownloader.exe"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  }
+}
